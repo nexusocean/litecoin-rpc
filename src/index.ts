@@ -41,12 +41,6 @@ export type {
   MempoolEntry,
   MempoolEntryFees,
   RawMempool,
-  AddressBalance,
-  AddressTxIds,
-  AddressDelta,
-  AddressMempoolDelta,
-  AddressUtxo,
-  SpentInfo,
   BlockHeader,
   TxOut,
   // Wallet

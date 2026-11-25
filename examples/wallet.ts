@@ -1,9 +1,12 @@
 /**
  * Wallet
  *
- * Look up balance and transaction history for a Litecoin address.
- * Requires -addressindex enabled on your node.
+ * Print a wallet overview: balances, keypool, and spendable outputs.
+ * MWEB outputs show an amount of 0 while the wallet is locked.
  *
+ * Usage:
+ *   npx tsx examples/wallet.ts            # the only loaded wallet
+ *   npx tsx examples/wallet.ts <wallet>   # a named wallet
  */
 
 import dotenv from 'dotenv';
@@ -22,22 +25,28 @@ const client = createLitecoinRpcClient({
 });
 
 async function main() {
-  const address = process.argv[2];
-  if (!address) {
-    console.error('Usage: npx tsx examples/wallet.ts <address>');
-    process.exit(1);
-  }
+  const name = process.argv[2];
+  const wallet = name ? client.wallet(name) : client;
 
-  const [balance, txids] = await Promise.all([
-    client.getAddressBalance(address),
-    client.getAddressTxIds(address),
+  const [info, balances, unspent] = await Promise.all([
+    wallet.getWalletInfo(),
+    wallet.getBalances(),
+    wallet.listUnspent(),
   ]);
 
-  console.log(`Address:  ${address}`);
-  console.log(`Balance:  ${balance.balance} LTC`);
-  console.log(`Received: ${balance.received} LTC`);
-  console.log(`TxIds (${txids.length} total):`, txids.slice(0, 5));
-  if (txids.length > 5) console.log(`  ...and ${txids.length - 5} more`);
+  console.log(`Wallet:    ${info.walletname} (${info.format})`);
+  console.log(`Trusted:   ${balances.mine.trusted} LTC`);
+  console.log(`Pending:   ${balances.mine.untrusted_pending} LTC`);
+  if (balances.watchonly) {
+    console.log(`Watch-only: ${balances.watchonly.trusted} LTC`);
+  }
+  console.log(`Keypool:   ${info.keypoolsize}`);
+  console.log(`Locked:    ${info.unlocked_until === 0 ? 'yes' : 'no'}`);
+
+  const mweb = unspent.filter((u) => typeof u.vout !== 'number');
+  console.log(
+    `Outputs:   ${unspent.length} (${unspent.length - mweb.length} canonical, ${mweb.length} MWEB)`,
+  );
 }
 
 main().catch(console.error);

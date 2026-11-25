@@ -4,10 +4,6 @@ export {
 } from './blockchain.js';
 export { createNetworkMethods, type NetworkMethods } from './network.js';
 export { createWalletMethods, type WalletMethods } from './wallet.js';
-export {
-  createAddressIndexMethods,
-  type AddressIndexMethods,
-} from './address.js';
 export { createFeesMethods, type FeesMethods } from './fees.js';
 export {
   createRawTransactionMethods,

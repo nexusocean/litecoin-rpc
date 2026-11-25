@@ -48,15 +48,6 @@ export type {
 } from './mempool.js';
 
 export type {
-  AddressBalance,
-  AddressTxIds,
-  AddressDelta,
-  AddressMempoolDelta,
-  AddressUtxo,
-  SpentInfo,
-} from './address.js';
-
-export type {
   WalletInfo,
   ValidateAddressResult,
   AddressInfo,

@@ -13,10 +13,7 @@ const {
   LTC_PROTOCOL,
   LTC_TEST_SEND,
   TEST_IMPORT_ADDRESS,
-  TEST_ADDRESS,
   TEST_WALLET_PASSPHRASE,
-  TEST_SPENT_TXID,
-  TEST_SPENT_INDEX,
   TEST_WALLET,
 } = (parsed ?? {}) as Record<string, string>;
 
@@ -54,10 +51,6 @@ export const maybeDescribe = TEST_IMPORT_ADDRESS ? describe : describe.skip;
 
 export const IMPORT_ADDRESS = TEST_IMPORT_ADDRESS ?? '';
 
-export const maybeDescribeAddress = TEST_ADDRESS ? describe : describe.skip;
-
-export const ADDRESS = TEST_ADDRESS ?? '';
-
 export const maybeDescribeUnlocked = TEST_WALLET_PASSPHRASE
   ? describe
   : describe.skip;
@@ -84,15 +77,6 @@ export async function lockWallet(client: LitecoinRpcClient): Promise<void> {
   if (WALLET_PASSPHRASE && (await isEncrypted(client)))
     await client.walletLock();
 }
-
-export const maybeDescribeSpentInfo =
-  TEST_SPENT_TXID && TEST_SPENT_INDEX ? describe : describe.skip;
-
-export const SPENT_TXID = TEST_SPENT_TXID ?? '';
-
-export const SPENT_INDEX = TEST_SPENT_INDEX
-  ? parseInt(TEST_SPENT_INDEX, 10)
-  : 0;
 
 // Loads a second wallet on the node, which makes unscoped wallet calls in
 // other spec files fail with -19 while it runs. Run this spec on its own.

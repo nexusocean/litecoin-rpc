@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Removed
+
+- Address index methods: `getAddressBalance`, `getAddressTxIds`,
+  `getAddressDeltas`, `getAddressMempool`, `getAddressUtxos` and
+  `getSpentInfo`, with their types (`AddressBalance`, `AddressTxIds`,
+  `AddressDelta`, `AddressMempoolDelta`, `AddressUtxo`, `SpentInfo`). They
+  needed an outdated patched node and Litecoin Core doesn't have them. Call
+  them through `client.call()` if your node still supports them.
+
 ## [0.2.0] - 2026-11-06
 
 ### Removed

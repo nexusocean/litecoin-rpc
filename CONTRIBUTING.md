@@ -9,7 +9,7 @@ pnpm install
 cp .env.example .env.test
 ```
 
-Fill in `.env.test` with credentials for a Litecoin node you control (mainnet, testnet, or regtest). The test suite talks to a real node — some suites are skipped automatically if optional vars (`TEST_ADDRESS`, `TEST_IMPORT_ADDRESS`, `TEST_WALLET_PASSPHRASE`, `TEST_SPENT_TXID`/`TEST_SPENT_INDEX`) are left blank. `TEST_WALLET_PASSPHRASE` is only needed if the node's wallet is encrypted; tests that sign briefly unlock it and lock it again. Leave `LTC_TEST_SEND` unset unless you intend to broadcast real transactions from that node.
+Fill in `.env.test` with credentials for a Litecoin node you control (mainnet, testnet, or regtest). The test suite talks to a real node — some suites are skipped automatically if optional vars (`TEST_IMPORT_ADDRESS`, `TEST_WALLET_PASSPHRASE`) are left blank. `TEST_WALLET_PASSPHRASE` is only needed if the node's wallet is encrypted; tests that sign briefly unlock it and lock it again. Leave `LTC_TEST_SEND` unset unless you intend to broadcast real transactions from that node.
 
 ## Workflow
 
