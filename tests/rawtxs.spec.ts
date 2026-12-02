@@ -35,6 +35,15 @@ describe('createRawTransaction', () => {
   });
 });
 
+describe('createRawTransaction with an MWEB address', () => {
+  it('rejects before calling the node', async () => {
+    // The node would write an output with an empty script instead.
+    await expect(
+      client.createRawTransaction([], { tmweb1qqexample: 0.001 }),
+    ).rejects.toThrow(/MWEB/);
+  });
+});
+
 describe('decodeRawTransaction', () => {
   it('returns a decoded transaction with expected fields', async () => {
     if (!utxo) return;

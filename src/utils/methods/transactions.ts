@@ -10,6 +10,11 @@ import type {
 } from '../../types/index.js';
 
 export interface RawTransactionMethods {
+  /**
+   * Canonical outputs only. Litecoin Core turns an MWEB address here into an
+   * output with an empty script, which anyone can spend, so MWEB addresses
+   * are rejected before the call. Pay MWEB addresses with `sendToAddress`.
+   */
   createRawTransaction(
     inputs: RawTxInput[],
     outputs: RawTxOutput,
@@ -30,16 +35,30 @@ export interface RawTransactionMethods {
   ): Promise<SignRawTransactionResult>;
 }
 
+// Mainnet ltcmweb1, testnet and regtest tmweb1.
+const MWEB_ADDRESS = /^(ltcmweb1|tmweb1)/i;
+
 export function createRawTransactionMethods(
   http: AxiosInstance,
 ): RawTransactionMethods {
   return {
-    createRawTransaction: (inputs, outputs, locktime = 0) =>
-      callRpc<string>(http, 'createrawtransaction', [
+    createRawTransaction: (inputs, outputs, locktime = 0) => {
+      const mweb = Object.keys(outputs).filter((a) => MWEB_ADDRESS.test(a));
+      if (mweb.length > 0) {
+        return Promise.reject(
+          new Error(
+            `createRawTransaction can't pay MWEB addresses (${mweb.join(', ')}): ` +
+              'the node would write an output with an empty script. ' +
+              'Use sendToAddress instead.',
+          ),
+        );
+      }
+      return callRpc<string>(http, 'createrawtransaction', [
         inputs,
         outputs,
         locktime,
-      ]),
+      ]);
+    },
 
     decodeRawTransaction: (hex: string) =>
       callRpc<DecodeRawTransactionResult>(http, 'decoderawtransaction', [hex]),

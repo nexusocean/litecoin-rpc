@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- `createRawTransaction` rejects MWEB addresses instead of sending them to
+  the node, which writes an output with an empty script (spendable by
+  anyone) in their place. Pay MWEB addresses with `sendToAddress`.
 - `sendRawTransaction` always failed with "Amount is not a number or
   string": it sent a boolean `allowhighfees`, which Litecoin Core 0.21
   replaced with `maxfeerate`. Breaking: the second argument is now
