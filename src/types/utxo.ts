@@ -29,7 +29,9 @@ export interface CanonicalUnspentOutput {
 }
 
 /**
- * An MWEB output. `txid` holds the MWEB output ID; there is no `vout`.
+ * An MWEB output. `txid` is the wallet txid of the transaction that created
+ * it, not the MWEB output ID, so a transaction's MWEB recipient and change
+ * outputs share it; there is no `vout`.
  * While the wallet is locked the node reports `amount` as 0; unlock it
  * (`walletPassphrase`) to get real amounts.
  */

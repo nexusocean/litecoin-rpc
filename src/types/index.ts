@@ -8,7 +8,15 @@ export type {
   BatchResult,
 } from './rpc.js';
 
-export type { Block, BlockHeader } from './block.js';
+export type {
+  Block,
+  BlockHeader,
+  MwebBlock,
+  MwebHeader,
+  MwebInput,
+  MwebOutput,
+  MwebKernel,
+} from './block.js';
 
 export type {
   BlockchainInfo,
@@ -26,7 +34,12 @@ export type {
   Vin,
   CoinbaseVin,
   StandardVin,
+  MwebVin,
   Vout,
+  CanonicalVout,
+  MwebVout,
+  MwebPegout,
+  MwebTxKernel,
   RawTxInput,
   RawTxOutput,
   PrevTx,

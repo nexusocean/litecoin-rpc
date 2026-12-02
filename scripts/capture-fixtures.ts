@@ -9,9 +9,17 @@
  * Wallet responses (balances, addresses, UTXOs) are skipped unless --wallet
  * is passed.
  *
+ * --mweb <txid>... (needs --wallet) saves, for each wallet txid, the wallet
+ * transaction and its decoded hex, then the mempool entry if unconfirmed, or
+ * the raw transaction and its block and header if confirmed, into
+ * tests/fixtures/<chain>/mweb/. It also saves listunspent and getbalances,
+ * named by whether the wallet is locked, so run it once locked and once
+ * unlocked to capture both.
+ *
  * Usage:
  *   npx tsx scripts/capture-fixtures.ts
  *   npx tsx scripts/capture-fixtures.ts --wallet
+ *   npx tsx scripts/capture-fixtures.ts --wallet --mweb <txid>...
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -72,12 +80,67 @@ async function save(name: string, method: string, params: unknown[] = []) {
   }
 }
 
+// Values after --mweb, up to the next flag.
+function mwebArgs(): string[] | undefined {
+  const i = process.argv.indexOf('--mweb');
+  if (i === -1) return undefined;
+  const rest = process.argv.slice(i + 1);
+  const end = rest.findIndex((a) => a.startsWith('--'));
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+async function captureMweb(txids: string[]) {
+  console.log('\nMWEB data');
+  const mempool = new Set(await client.call<string[]>('getrawmempool'));
+
+  for (const txid of txids) {
+    const short = txid.slice(0, 8);
+    const wtx = (await save(`mweb/gettransaction-${short}`, 'gettransaction', [
+      txid,
+    ])) as { hex?: string; blockhash?: string } | undefined;
+    if (wtx?.hex) {
+      // Shows which inputs the wallet spent, MWEB ones included.
+      await save(`mweb/decoderawtransaction-${short}`, 'decoderawtransaction', [
+        wtx.hex,
+      ]);
+    }
+
+    if (mempool.has(txid)) {
+      await save(`mweb/getmempoolentry-${short}`, 'getmempoolentry', [txid]);
+      await save(`mweb/getrawtransaction-${short}`, 'getrawtransaction', [
+        txid,
+        true,
+      ]);
+    } else if (wtx?.blockhash) {
+      // Without -txindex, a confirmed tx is only found through its block.
+      const hash = wtx.blockhash;
+      await save(`mweb/getrawtransaction-${short}`, 'getrawtransaction', [
+        txid,
+        true,
+        hash,
+      ]);
+      await save(`mweb/getblock-${short}`, 'getblock', [hash]);
+      await save(`mweb/getblock-verbosity2-${short}`, 'getblock', [hash, 2]);
+      await save(`mweb/getblockheader-${short}`, 'getblockheader', [hash]);
+    }
+  }
+
+  const info = await client.getWalletInfo();
+  const state = info.unlocked_until === 0 ? 'locked' : 'unlocked';
+  await save(`mweb/listunspent-${state}`, 'listunspent');
+  await save(`mweb/getbalances-${state}`, 'getbalances');
+}
+
 async function main() {
   const withWallet = process.argv.includes('--wallet');
+  const mweb = mwebArgs();
+  if (mweb && !mweb[0]) throw new Error('--mweb needs at least one txid');
+  if (mweb && !withWallet) throw new Error('--mweb needs --wallet');
 
   const { chain } = await client.getBlockchainInfo();
   dir = join('tests', 'fixtures', chain);
   await mkdir(join(dir, 'help'), { recursive: true });
+  if (mweb) await mkdir(join(dir, 'mweb'), { recursive: true });
   console.log(`Chain: ${chain}, writing to ${dir}/\n`);
 
   console.log('Chain data');
@@ -116,6 +179,8 @@ async function main() {
     const address = await client.getNewAddress();
     await save('getaddressinfo', 'getaddressinfo', [address]);
   }
+
+  if (mweb) await captureMweb(mweb);
 
   console.log('\nHelp text');
   for (const method of HELP_METHODS) {

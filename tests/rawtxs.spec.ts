@@ -63,7 +63,10 @@ describe('decodeScript', () => {
   it('returns decoded script with expected fields', async () => {
     if (!utxo) return;
     const tx = await client.decodeRawTransaction(rawHex);
-    const scriptHex = tx.vout[0]!.scriptPubKey.hex;
+    // MWEB outputs have no scriptPubKey; this transaction has none.
+    const out = tx.vout.find((o) => !o.ismweb);
+    if (!out || out.ismweb) throw new Error('no canonical output');
+    const scriptHex = out.scriptPubKey.hex;
     const result = await client.decodeScript(scriptHex);
     expect(typeof result.asm).toBe('string');
     expect(typeof result.type).toBe('string');

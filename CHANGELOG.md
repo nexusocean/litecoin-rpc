@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- MWEB types, from captured testnet responses: `mweb` on `Block`
+  (`MwebBlock`, with `MwebInput`, `MwebOutput` and `MwebKernel`);
+  `mweb_header`, `mweb_amount` and `prev_mweb_amount` on `BlockHeader`; `vkern`
+  on `DecodeRawTransactionResult` (`MwebTxKernel`, `MwebPegout`); `mweb_out` on
+  `WalletTransactionDetail`; `nTx` on `Block` and `BlockHeader`.
+
 ### Fixed
 
 - `createRawTransaction` rejects MWEB addresses instead of sending them to
@@ -11,6 +19,16 @@
   string": it sent a boolean `allowhighfees`, which Litecoin Core 0.21
   replaced with `maxfeerate`. Breaking: the second argument is now
   `maxFeeRate` (LTC/kvB, 0 for no limit) and is only sent when given.
+
+### Changed
+
+- `Vin` and `Vout` include MWEB entries (`MwebVin`, `MwebVout`) and every
+  entry has `ismweb`. Breaking: check `!vout.ismweb` before reading
+  `scriptPubKey`, `value` or `n`, and `!vin.ismweb` before reading `txid`.
+  The canonical output type is now `CanonicalVout`.
+- `WalletTransactionDetail.vout` is optional: MWEB details don't have it.
+- `MwebUnspentOutput.txid` docs: it is the txid of the wallet transaction
+  that created the output, not the MWEB output ID.
 
 ### Removed
 

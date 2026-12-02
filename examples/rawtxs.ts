@@ -55,7 +55,10 @@ async function main() {
   console.log(`  outputs:  ${decoded.vout.length}`);
   console.log(`  locktime: ${decoded.locktime}`);
 
-  const scriptHex = decoded.vout[0]!.scriptPubKey.hex;
+  // MWEB outputs have no scriptPubKey; this transaction has none.
+  const out = decoded.vout.find((o) => !o.ismweb);
+  if (!out || out.ismweb) throw new Error('no canonical output');
+  const scriptHex = out.scriptPubKey.hex;
   const script = await client.decodeScript(scriptHex);
   console.log(`\nOutput script:`);
   console.log(`  type: ${script.type}`);

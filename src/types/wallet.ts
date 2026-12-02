@@ -69,7 +69,13 @@ export interface WalletTransactionDetail {
   category: WalletTxCategory;
   amount: number;
   label?: string;
-  vout: number;
+  /** Absent on MWEB details (MWEB outputs and peg-outs). */
+  vout?: number;
+  /**
+   * MWEB output ID, on details for MWEB outputs. All zeros on the receive
+   * side of a peg-out, which lands in the block's HogEx transaction.
+   */
+  mweb_out?: string;
   fee?: number;
   abandoned?: boolean;
 }
