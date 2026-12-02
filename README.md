@@ -98,7 +98,8 @@ With a single loaded wallet, the wallet methods on `client` work as they are.
 ## MWEB outputs
 
 `listUnspent` can return MWEB outputs, which have no `vout` or `scriptPubKey`.
-The node reports their `amount` as 0 while the wallet is locked, so unlock
+Their `txid` is the wallet transaction that created them, not the MWEB output
+ID. The node reports their `amount` as 0 while the wallet is locked, so unlock
 it first if you need balances. The result type is a union, so narrow before
 spending by `txid:vout`:
 
@@ -110,6 +111,20 @@ const spendable = utxos.filter(
   (u): u is CanonicalUnspentOutput => typeof u.vout === 'number',
 );
 ```
+
+Transaction inputs and outputs carry `ismweb`. MWEB entries only have an
+`output_id`, so check `ismweb` before reading `scriptPubKey`, `value` or `n`:
+
+```ts
+const tx = await client.getRawTransaction(txid, true, blockhash);
+for (const out of tx.vout) {
+  if (!out.ismweb) console.log(out.n, out.value, out.scriptPubKey.type);
+}
+```
+
+Pay MWEB addresses through the wallet (`sendToAddress`, `sendMany`).
+`createRawTransaction` rejects them: the node would write an output with an
+empty script, which anyone can spend, in their place.
 
 ## Errors
 
