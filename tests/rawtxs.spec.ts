@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { makeClient, unlockWallet, lockWallet } from './setup.js';
+import { RpcCallError } from '../src/index.js';
 import type { CanonicalUnspentOutput } from '../src/index.js';
 
 const client = makeClient();
@@ -141,8 +142,10 @@ describe('signRawTransactionWithKey', () => {
 describe('sendRawTransaction', () => {
   it('rejects an unsigned transaction with a validation error', async () => {
     if (!utxo) return;
-    await expect(client.sendRawTransaction(rawHex)).rejects.toMatchObject({
-      code: expect.any(Number),
-    });
+    // -25/-26 are validation errors; a parameter error (-3) would mean the
+    // call itself is malformed.
+    const err = await client.sendRawTransaction(rawHex).catch((e) => e);
+    expect(err).toBeInstanceOf(RpcCallError);
+    expect([-25, -26]).toContain(err.code);
   });
 });

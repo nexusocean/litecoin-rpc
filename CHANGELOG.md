@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `sendRawTransaction` always failed with "Amount is not a number or
+  string": it sent a boolean `allowhighfees`, which Litecoin Core 0.21
+  replaced with `maxfeerate`. Breaking: the second argument is now
+  `maxFeeRate` (LTC/kvB, 0 for no limit) and is only sent when given.
+
 ### Removed
 
 - Address index methods: `getAddressBalance`, `getAddressTxIds`,

@@ -17,7 +17,11 @@ export interface RawTransactionMethods {
   ): Promise<string>;
   decodeRawTransaction(hex: string): Promise<DecodeRawTransactionResult>;
   decodeScript(hex: string): Promise<DecodeScriptResult>;
-  sendRawTransaction(hex: string, allowHighFees?: boolean): Promise<string>;
+  /**
+   * `maxFeeRate` is in LTC/kvB; the node rejects transactions paying more.
+   * Omit it for the node's default, or pass 0 for no limit.
+   */
+  sendRawTransaction(hex: string, maxFeeRate?: number): Promise<string>;
   signRawTransactionWithKey(
     hex: string,
     privkeys: string[],
@@ -43,8 +47,12 @@ export function createRawTransactionMethods(
     decodeScript: (hex: string) =>
       callRpc<DecodeScriptResult>(http, 'decodescript', [hex]),
 
-    sendRawTransaction: (hex: string, allowHighFees = false) =>
-      callRpc<string>(http, 'sendrawtransaction', [hex, allowHighFees]),
+    sendRawTransaction: (hex: string, maxFeeRate?: number) =>
+      callRpc<string>(
+        http,
+        'sendrawtransaction',
+        maxFeeRate === undefined ? [hex] : [hex, maxFeeRate],
+      ),
 
     signRawTransactionWithKey: (
       hex,
